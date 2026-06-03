@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>
+        Face Attendance
+    </title>
+
+    
+
+</head>
+
+<body>
+    <h1>
+        AI Face Attendance
+    </h1>
+
+    <video
+        id="video"
+        width="400"
+        height="300"
+        autoplay
+    ></video>
+
+    <br><br>
+
+    <button onclick="captureImage()">
+        Mark Attendance
+    </button>
+
+    <canvas
+        id="canvas"
+        width="400"
+        height="300"
+        style="display:none;"
+    ></canvas>
+
+    <script>
+
+
+        
+
+        const video =
+            document.getElementById('video');
+
+        navigator.mediaDevices
+            .getUserMedia({
+
+                video: true
+
+            })
+
+            .then(stream => {
+
+                video.srcObject = stream;
+
+            });
+
+
+        async function captureImage() {
+
+            const canvas =
+                document.getElementById('canvas');
+
+            const context =
+                canvas.getContext('2d');
+
+            context.drawImage(
+
+                video,
+                0,
+                0,
+                400,
+                300
+            );
+
+
+            canvas.toBlob(
+
+                async function(blob) {
+
+                    navigator.geolocation.getCurrentPosition(
+
+                        async function(position){
+
+                            const latitude =
+                                position.coords.latitude;
+
+                            const longitude =
+                                position.coords.longitude;
+
+                            const formData =
+                                new FormData();
+
+                            formData.append(
+
+                                'image',
+                                blob,
+                                'capture.jpg'
+                            );
+
+                            formData.append(
+                                'latitude',
+                                latitude
+                            );
+
+                            formData.append(
+                                'longitude',
+                                longitude
+                            );
+
+                            const response =
+                                await fetch(
+
+                                    '/api/attendance/face/',
+
+                                {
+
+                                    method: 'POST',
+
+                                    body: formData
+                                }
+                            );
+
+                            const data =
+                                await response.json();
+
+                            alert(
+
+                                JSON.stringify(data)
+                            );
+                        },
+
+                        function(error){
+
+                            alert(
+                                "Location Permission Denied"
+                            );
+                        }
+                    );
+
+                },
+
+                'image/jpeg'
+            );
+        }
+
+
+    </script>
+
+</body>
+
+</html>
